@@ -324,6 +324,35 @@ def ler_campo(driver, campo_id, timeout=15):
         return ""
 
 
+def verificar_e_fechar_messagebox(driver):
+    """
+    Verifica se apareceu um messagebox de erro apos buscar o cliente
+    (o mesmo tipo que aparece para a empresa 876).
+    Se detectado, clica em OK e retorna True para sinalizar que o cliente deve ser pulado.
+    """
+    try:
+        time.sleep(0.8)
+        # Tenta encontrar o messagebox pelo ID padrao do ExtJS
+        caixas = driver.find_elements(By.CSS_SELECTOR, "div.x-message-box")
+        for caixa in caixas:
+            if caixa.is_displayed():
+                # Clica no botao OK da caixa de mensagem
+                try:
+                    btn_ok = caixa.find_element(By.XPATH, ".//a[contains(@class,'x-btn')]//span[text()='OK']/ancestor::a")
+                    btn_ok.click()
+                except Exception:
+                    try:
+                        btn_ok = caixa.find_element(By.XPATH, ".//a[contains(@class,'x-btn')]")
+                        btn_ok.click()
+                    except Exception:
+                        pass
+                time.sleep(0.5)
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def buscar_cliente(driver, codigo):
     wait = WebDriverWait(driver, 15)
     campo = wait.until(EC.element_to_be_clickable((By.ID, CAMPO_CODIGO_CLIENTE)))
@@ -474,6 +503,22 @@ def consultar_clientes(driver, df_clientes):
 
         try:
             buscar_cliente(driver, codigo)
+
+            # Verifica se apareceu messagebox de erro (igual ao que ocorre na empresa 876)
+            if verificar_e_fechar_messagebox(driver):
+                registrar_evento(
+                    f"Cliente {codigo} ignorado: messagebox de erro detectado e fechado.",
+                    level="warning",
+                    stage="Consulta",
+                    status="running",
+                    metrics={
+                        "processedClients": index + 1,
+                        "totalClients": total_clientes,
+                        "versionsCollected": versoes_coletadas,
+                        "missingRepresentatives": sem_representante,
+                    },
+                )
+                continue  # Pula este cliente - nao inclui no relatorio
 
             if clicar_aba_empresa(driver, wait):
                 empresa_sistema = ler_campo(driver, CAMPO_EMPRESA)
@@ -688,4 +733,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
