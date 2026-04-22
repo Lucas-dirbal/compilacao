@@ -1,0 +1,15 @@
+{
+  "name": "compilacao-painel-representantes",
+  "version": "1.0.0",
+  "description": "Painel web para ler atualizado.xlsx, consultar versao no sistema e separar planilhas por representante.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3"
+  }
+}
+

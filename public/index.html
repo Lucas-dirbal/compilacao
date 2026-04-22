@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Atualizacao por Representante</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand-block">
+                <span class="brand-kicker">Monitor ao Vivo</span>
+                <h1>Painel de Atualizacao</h1>
+                <p>Leitura do <strong>atualizado.xlsx</strong>, coleta da versao no sistema e separacao automatica das planilhas por representante.</p>
+            </div>
+            <div class="topbar-actions">
+                <button id="btn-refresh-panel" class="btn btn-primary">Atualizar painel</button>
+                <button id="btn-clear-events" class="btn btn-secondary">Limpar eventos</button>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <section class="card hero-card">
+                <div class="hero-copy">
+                    <span class="section-kicker">Execucao Atual</span>
+                    <h2 id="automation-stage">Aguardando processamento</h2>
+                    <p id="automation-message">Nenhuma execucao iniciada.</p>
+                </div>
+                <div class="hero-meta">
+                    <div class="status-chip neutral" id="automation-chip">
+                        <span id="automation-status-label">Idle</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>Execucao</span>
+                        <strong id="automation-run-id">-</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Ultima atualizacao</span>
+                        <strong id="last-updated">-</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span>Sincronia</span>
+                        <strong id="panel-sync-status">Conectando...</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card metrics-card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Indicadores</span>
+                        <h3>Resumo da Coleta</h3>
+                    </div>
+                </div>
+                <div class="metrics-grid">
+                    <article class="metric">
+                        <span class="metric-label">Clientes na planilha</span>
+                        <strong class="metric-value" id="count-total">0</strong>
+                    </article>
+                    <article class="metric">
+                        <span class="metric-label">Clientes processados</span>
+                        <strong class="metric-value" id="count-processed">0</strong>
+                    </article>
+                    <article class="metric">
+                        <span class="metric-label">Versoes coletadas</span>
+                        <strong class="metric-value" id="count-versions">0</strong>
+                    </article>
+                    <article class="metric">
+                        <span class="metric-label">Sem representante</span>
+                        <strong class="metric-value" id="count-missing-reps">0</strong>
+                    </article>
+                    <article class="metric metric-wide">
+                        <span class="metric-label">Representantes identificados</span>
+                        <strong class="metric-value" id="count-reps">0</strong>
+                    </article>
+                    <article class="metric metric-wide">
+                        <span class="metric-label">Arquivos gerados</span>
+                        <strong class="metric-value" id="count-files">0</strong>
+                    </article>
+                </div>
+            </section>
+
+            <section class="card source-card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Origem</span>
+                        <h3>Entradas e Campos</h3>
+                    </div>
+                </div>
+                <div class="source-grid">
+                    <article class="source-item">
+                        <span>Planilha de entrada</span>
+                        <strong id="input-spreadsheet">-</strong>
+                    </article>
+                    <article class="source-item">
+                        <span>URL do sistema</span>
+                        <strong id="system-url">-</strong>
+                    </article>
+                    <article class="source-item">
+                        <span>Campo da versao</span>
+                        <strong id="field-version">-</strong>
+                    </article>
+                    <article class="source-item">
+                        <span>Campo do representante</span>
+                        <strong id="field-representative">-</strong>
+                    </article>
+                    <article class="source-item source-item-wide">
+                        <span>Python em uso</span>
+                        <strong id="python-executable">-</strong>
+                    </article>
+                </div>
+            </section>
+
+            <section class="card process-card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Controle</span>
+                        <h3>Iniciar Processamento</h3>
+                    </div>
+                </div>
+                <div class="process-form">
+                    <label class="field">
+                        <span>Usuario</span>
+                        <input type="text" id="process-user" placeholder="Seu usuario do sistema">
+                    </label>
+                    <label class="field">
+                        <span>Senha</span>
+                        <input type="password" id="process-password" placeholder="Sua senha do sistema">
+                    </label>
+                    <div class="process-actions">
+                        <button id="btn-start-process" class="btn btn-primary">Iniciar processo</button>
+                        <button id="btn-stop-process" class="btn btn-secondary">Parar processo</button>
+                        <p id="start-process-result" class="helper-text">O painel vai ler a planilha da area de trabalho e gerar um consolidado separado por representante.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card details-card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Saidas</span>
+                        <h3>O Que Sera Gerado</h3>
+                    </div>
+                </div>
+                <div class="detail-list">
+                    <article class="detail-item">
+                        <strong>Consolidado completo</strong>
+                        <p>Arquivo com codigo, empresa da planilha, empresa do sistema, ultimo backup, versao coletada e representante.</p>
+                    </article>
+                    <article class="detail-item">
+                        <strong>Planilhas por representante</strong>
+                        <p>Um arquivo `.xlsx` para cada representante identificado na consulta.</p>
+                    </article>
+                    <article class="detail-item">
+                        <strong>Agrupamento automatico</strong>
+                        <p>Registros sem representante vao para a planilha `SEM_REPRESENTANTE.xlsx`.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="card log-card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Linha do Tempo</span>
+                        <h3>Eventos da Automacao</h3>
+                    </div>
+                </div>
+                <p id="clear-events-result" class="helper-text card-helper">Os novos eventos aparecem aqui conforme a consulta roda.</p>
+                <div id="automation-log-list" class="log-list"></div>
+            </section>
+
+            <section class="card artifacts-card">
+                <div class="card-header">
+                    <div>
+                        <span class="section-kicker">Arquivos Recentes</span>
+                        <h3>Saidas da Execucao</h3>
+                    </div>
+                </div>
+                <div id="artifacts-list" class="artifact-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+

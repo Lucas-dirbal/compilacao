@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+saidas/
+representantes_separados/
+uploads/
+auth_info_baileys/
+*.log
+
